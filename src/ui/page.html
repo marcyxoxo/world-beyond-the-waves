@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#04061a">
+<title>The World Beyond the Waves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#04061a;--foam:#eaf6ff;--mist:rgba(222,238,255,.66);--tide:#6ff0ff;--rose:#ff74c4;--line:rgba(190,220,255,.17);--glass:rgba(8,12,38,.46);
+--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:"Jost","Avenir Next","Segoe UI",system-ui,sans-serif;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--foam);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--tide);outline-offset:3px}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:2}
+#ui button,#ui select,#ui input,#panel{pointer-events:auto}
+
+/* loader + threshold */
+.veil{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .85s ease}
+.veil.gone{opacity:0;pointer-events:none}
+#loader{background:radial-gradient(120% 90% at 50% 110%,#2a0f4a 0%,#0b0b30 42%,#04061a 78%)}
+.orb{position:relative;width:104px;height:104px;margin-bottom:42px}
+.orb:before{content:"";position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle at 70% 28%,#ffc3e4,#b45ad0 34%,#39206c 66%,#0c0a2c);box-shadow:0 0 46px rgba(180,90,220,.45)}
+.orb:after{content:"";position:absolute;left:-24px;right:-24px;top:38px;height:28px;border-radius:50%;border:1px solid rgba(111,240,255,.75);box-shadow:0 0 0 4px rgba(111,240,255,.13),0 0 0 5px rgba(255,116,196,.28);transform:rotate(-17deg);animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.5;transform:rotate(-17deg) scale(1.05)}}
+#loadLabel{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--mist);min-height:26px}
+.bar{width:min(260px,60vw);height:1px;background:var(--line);margin-top:18px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tide),var(--rose));transform-origin:left;transform:scaleX(0);transition:transform .45s ease}
+#start{background:linear-gradient(180deg,rgba(4,6,26,.52),rgba(4,6,26,.05) 38%,rgba(4,6,26,.12) 62%,rgba(4,6,26,.78));justify-content:space-between;padding:calc(9vh + var(--st)) 22px calc(7vh + var(--sb))}
+h1{font-family:var(--serif);font-weight:300;font-size:clamp(38px,7.6vw,104px);line-height:.98;letter-spacing:.015em;text-wrap:balance;text-shadow:0 4px 44px rgba(10,4,40,.75)}
+h1 em{display:block;font-style:italic;font-size:.46em;color:var(--mist);letter-spacing:.07em;margin-bottom:.35em}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{border:1px solid var(--line);border-radius:40px;padding:14px 28px;font-size:14px;letter-spacing:.09em;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:border-color .25s,transform .25s,background .25s}
+.btn:hover{border-color:rgba(111,240,255,.65);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(100deg,rgba(58,198,226,.9),rgba(130,98,235,.9) 55%,rgba(226,82,170,.9));border-color:rgba(255,255,255,.3);font-weight:400}
+.note{margin-top:18px;font-size:12px;color:var(--mist);letter-spacing:.05em}
+
+/* film titles */
+#title{position:absolute;left:0;right:0;top:19%;text-align:center;padding:0 20px;opacity:0;transform:translateY(10px);transition:opacity 1.6s ease,transform 2.4s ease}
+#title.show{opacity:1;transform:none}
+#caption{position:absolute;left:calc(26px + var(--sl));bottom:calc(max(11vh,96px) + var(--sb));opacity:0;transform:translateX(-8px);transition:opacity .8s,transform .8s;max-width:80vw;text-shadow:0 2px 18px rgba(2,2,20,.9)}
+#caption.show{opacity:1;transform:none}
+#capName{font-family:var(--serif);font-style:italic;font-size:clamp(24px,3.2vw,38px);line-height:1.1}
+#capLine{font-size:12.5px;letter-spacing:.11em;color:var(--mist);margin-top:5px}
+#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:26px;padding:20px 20px calc(10vh + var(--sb));opacity:0;visibility:hidden;transition:opacity 1.5s ease,visibility 1.5s;background:linear-gradient(180deg,transparent 45%,rgba(4,6,26,.7))}
+#end.show{opacity:1;visibility:visible}
+#end h1{font-size:clamp(32px,5.8vw,76px)}
+
+/* film rail */
+#rail{position:absolute;left:max(24px,var(--sl));right:max(24px,var(--sr));bottom:calc(14px + var(--sb));display:none}
+.filming #rail{display:block}.ended #rail{display:none}.ended #caption{display:none}
+#ticks{display:flex;gap:5px}
+#ticks button{flex-basis:0;height:18px;position:relative}
+#ticks button:before,#ticks i{content:"";position:absolute;left:0;right:0;top:8px;height:1.5px;background:var(--line)}
+#ticks i{background:var(--foam);transform-origin:left;transform:scaleX(0)}
+#ticks .done i{transform:scaleX(1)!important;opacity:.6}
+#ticks button:not(.done):not(.now) i{transform:scaleX(0)!important}
+
+/* controls */
+#top{position:absolute;right:calc(14px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;transition:opacity .5s}
+.ico{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center}
+.ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ico.on{border-color:var(--tide);color:var(--tide)}
+#muteBtn .x{display:none}#muteBtn.off .x{display:block}#muteBtn.off .w{display:none}
+#panel{position:absolute;right:calc(14px + var(--sr));top:calc(62px + var(--st));width:232px;padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(8,11,36,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:13px;font-size:13px}
+#panel label{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mist)}
+#panel input[type=range]{width:118px;accent-color:#6ff0ff}
+#panel select{background:#12173f;border:1px solid var(--line);border-radius:9px;padding:6px 8px;width:118px}
+#panel .btn{padding:10px 14px;font-size:12.5px}
+#panel .keys{font-size:11.5px;line-height:1.7;color:var(--mist);border-top:1px solid var(--line);padding-top:10px}
+.touch #panel .keys,.touch #fullBtn.none{display:none}
+#bottom{position:absolute;left:0;right:0;bottom:calc(14px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 var(--sr) 0 var(--sl);transition:opacity .5s,transform .5s}
+#actionsRow{display:flex;gap:10px;align-items:center}
+#breach{border-radius:40px;padding:11px 26px;font-family:var(--serif);font-style:italic;font-size:20px;border:1px solid rgba(255,255,255,.28);background:linear-gradient(100deg,rgba(36,150,196,.82),rgba(112,76,210,.82) 55%,rgba(202,62,150,.82));box-shadow:0 6px 30px rgba(130,70,220,.35)}
+#saveClip{padding:11px 18px;font-size:13px;border-color:var(--tide)}
+#exploreNow{display:none}
+.cinema #exploreNow{display:block}
+#exploreNow{padding:11px 20px;font-size:13px}
+#dock{display:flex;gap:6px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;padding:6px;border-radius:40px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);pointer-events:auto;position:relative}
+#dock::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:30px;font-size:12.5px;letter-spacing:.045em;color:var(--mist);white-space:nowrap}
+.chip:hover{color:var(--foam)}
+.chip.on{background:rgba(190,225,255,.16);color:var(--foam)}
+#ui:not(.live) #top,#ui:not(.live) #bottom{display:none}
+.cinema:not(.awake) #bottom{opacity:0;transform:translateY(14px);visibility:hidden}
+.cinema:not(.awake) #top{opacity:0;visibility:hidden}
+.cinema.filming #bottom{bottom:calc(40px + var(--sb))}
+.ended #bottom #dock,.ended #breach,.ended #exploreNow{display:none!important}
+.ended #bottom{opacity:1!important;visibility:visible!important;transform:none!important}
+.ended #bottom{bottom:auto;top:calc(64px + var(--st))}
+.ended #top{opacity:1!important;visibility:visible!important}
+.hidden #top,.hidden #bottom,.hidden #rail,.hidden #caption,.hidden #hint,.hidden #lift,.hidden #title{display:none!important}
+#hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(66px + var(--st));width:max-content;max-width:calc(100% - 40px);text-align:center;font-size:12.5px;letter-spacing:.04em;padding:9px 16px;border-radius:30px;background:var(--glass);border:1px solid var(--line);opacity:0;transition:opacity .6s}
+#hint.show{opacity:1}
+#toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(116px + var(--st));width:max-content;max-width:calc(100% - 40px);text-align:center;font-family:var(--serif);font-style:italic;font-size:18px;opacity:0;transition:opacity .5s;text-shadow:0 2px 16px #020214}
+#toast.show{opacity:1}
+#lift{position:absolute;right:calc(16px + var(--sr));bottom:calc(150px + var(--sb));display:none;flex-direction:column;gap:10px}
+.touch .flying #lift,.touch #ui.flying #lift{display:flex}
+#lift button{width:50px;height:50px;touch-action:none}
+#subhud{position:absolute;left:calc(18px + var(--sl));top:calc(14px + var(--st));display:flex;flex-direction:column;gap:12px;color:#a8f6ff;text-shadow:0 0 12px rgba(40,220,255,.5)}
+#subhud b{font-family:var(--serif);font-weight:300;font-size:34px;font-variant-numeric:tabular-nums}
+#subhud span{display:block;font-size:11px;letter-spacing:.12em;opacity:.75}
+#sonar{width:118px;height:118px;border-radius:50%;background:rgba(3,22,34,.5);border:1px solid rgba(120,240,255,.3)}
+.recording:after{content:"Recording";position:absolute;left:18px;top:calc(18px + var(--st));font-size:12px;letter-spacing:.1em;padding:6px 12px 6px 26px;border-radius:20px;background:radial-gradient(circle at 14px 50%,#ff4d6d 0 4px,transparent 5px),var(--glass)}
+#fail{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px;background:var(--ink);font-family:var(--serif);font-size:22px;line-height:1.5}
+@media (max-width:640px){
+  .ico{width:36px;height:36px}#fullBtn{display:none}
+  #title{top:15%}
+  .chip{padding:8px 12px;font-size:12px}
+  #breach{font-size:18px;padding:10px 22px}
+  #subhud{top:calc(60px + var(--st))}#sonar{width:92px;height:92px}
+  #subhud:not([hidden]) ~ #hint{top:auto;bottom:calc(262px + var(--sb))}
+}
+@media (max-width:880px){#caption{bottom:calc(168px + var(--sb));transition:opacity .8s,transform .8s,bottom .45s}.cinema:not(.awake) #caption{bottom:calc(62px + var(--sb))}}
+@media (max-height:460px){#caption,.cinema:not(.awake) #caption{bottom:auto;top:calc(16px + var(--st))}.cinema:not(.awake) #caption{top:auto;bottom:calc(40px + var(--sb))}#end{gap:14px}#title{top:12%}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="An interactive ocean world beneath a ringed planet"></canvas>
+<div id="ui">
+  <div id="title"><h1><em>The World</em>Beyond the Waves</h1></div>
+  <div id="caption" aria-live="polite"><div id="capName"></div><div id="capLine"></div></div>
+  <div id="end"><h1><em>The World</em>Beyond the Waves</h1><div class="actions"><button class="btn primary" id="endExplore">Explore the world</button><button class="btn" id="endReplay">Replay the film</button><button class="btn" id="endBreach">Call the whale</button></div></div>
+  <div id="rail"><div id="ticks"></div></div>
+  <div id="subhud" hidden><div><b id="depth">0.0</b><span>metres deep</span></div><div><b id="heading">000</b><span>heading</span></div><canvas id="sonar" width="236" height="236"></canvas></div>
+  <div id="hint"></div><div id="toast" role="status"></div>
+  <div id="lift"><button class="ico" id="upBtn" aria-label="Rise"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button><button class="ico" id="downBtn" aria-label="Sink"><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button></div>
+  <div id="top">
+    <button class="ico" id="pauseBtn" aria-label="Pause time" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <button class="ico" id="muteBtn" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="w" d="M16 9c1.5 1.6 1.5 4.4 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button class="ico" id="photoBtn" aria-label="Save a photograph"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+    <button class="ico" id="hideBtn" aria-label="Hide interface"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.4"/></svg></button>
+    <button class="ico" id="fullBtn" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ico" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </div>
+  <div id="panel" hidden>
+    <label>Volume<input id="volume" type="range" min="0" max="100" value="75"></label>
+    <label>Detail<select id="qualitySel"><option value="low">Light</option><option value="medium">Balanced</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+    <button class="btn" id="recordBtn">Record the film</button>
+    <div class="keys">1 to 8 jump to a shot<br>B breach · C next camera<br>P pause · R replay<br>H hide · M mute · F full</div>
+  </div>
+  <div id="bottom">
+    <div id="actionsRow"><button class="btn" id="saveClip" hidden>Save recording</button><button class="btn" id="exploreNow">Take the camera</button><button id="breach">Breach</button></div>
+    <nav id="dock" aria-label="Cameras"></nav>
+  </div>
+</div>
+<div class="veil" id="loader"><div class="orb"></div><div id="loadLabel">Waking the world</div><div class="bar"><i id="loadBar"></i></div></div>
+<div class="veil" id="start" hidden>
+  <h1><em>The World</em>Beyond the Waves</h1>
+  <div><div class="actions"><button class="btn primary" id="beginFilm">Begin the film</button><button class="btn" id="beginExplore">Explore freely</button></div><p class="note">Best with sound</p></div>
+</div>
+<div id="fail" hidden role="alert"></div>
+<script>
+/*__BUNDLE__*/
+</script>
+</body>
+</html>

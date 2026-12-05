@@ -1,0 +1,14 @@
+{
+  "name": "world-beyond-the-waves",
+  "version": "1.0.0",
+  "description": "An interactive Three.js ocean world beneath a ringed planet, with a one-minute film, a breaching whale and generated sound.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "private": true,
+  "type": "module"
+}
