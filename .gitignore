@@ -2,3 +2,11 @@ node_modules/
 dist/*
 !dist/index.html
 .DS_Store
+
+# keep private things out of the repository
+private/
+.env
+.env.*
+*.pem
+*.key
+*.log
